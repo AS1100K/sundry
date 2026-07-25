@@ -4,15 +4,24 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "format": "prettier --write .",
+    "lint": "eslint . ",
+    "lint:fix": "eslint . --fix "
   },
   "dependencies": {
     "@hono/node-server": "^2.0.11",
     "hono": "^4.12.32"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.1.1",
+    "eslint": "^10.8.0",
+    "globals": "^17.7.0",
+    "jiti": "^2.7.0",
+    "prettier": "^3.9.6",
     "tsx": "^4.23.0",
-    "typescript": "^7.0.2"
+    "typescript": "^6",
+    "typescript-eslint": "^8.65.0"
   }
 }
