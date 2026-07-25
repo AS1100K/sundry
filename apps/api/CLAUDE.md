@@ -6,8 +6,8 @@ Backend for Sundry.
 
 - Hono on Node.js
 - DB: Postgres via Drizzle ORM (`src/db/client.ts`) — see
-  `/docs/architecture/0001-database-and-orm.md`. No schema/migrations
-  yet.
+  `/docs/architecture/0001-database-and-orm.md`. Schema in
+  `src/db/schema.ts`, migrations in `src/db/migrations/`.
 - Auth: not finalized in code yet — see /docs/architecture/.
 
 ## Commands
@@ -18,12 +18,16 @@ Backend for Sundry.
 - `npm run format` - format code (Prettier)
 - `npm run lint` - checks lint
 - `npm run lint:fix` - fix lint
+- `npm run db:generate` - generate a migration from `src/db/schema.ts`
+- `npm run db:migrate` - apply pending migrations to `DATABASE_URL`
 
 ## Running with Docker (API + Postgres)
 
 `docker-compose.yml` runs the API with hot reload alongside a Postgres
-container. See `README.md` for commands. Requires `.env` (copy from
-`.env.example`) — never commit `.env`.
+container. Migrations run automatically on every container start
+(idempotent), so tables exist with no manual step. See `README.md`
+for commands. Requires `.env` (copy from `.env.example`) — never
+commit `.env`.
 
 ## References
 

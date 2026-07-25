@@ -21,6 +21,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    command: sh -c "npm run db:migrate && npm run dev"
     environment:
       NODE_ENV: development
       DATABASE_URL: ${DATABASE_URL}

@@ -7,6 +7,6 @@ if (!connectionString) {
   throw new Error("DATABASE_URL env var is required")
 }
 
-const pool = new Pool({ connectionString })
+export const pool = new Pool({ connectionString })
 
 export const db = drizzle(pool)
