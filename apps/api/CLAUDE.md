@@ -8,7 +8,12 @@ Backend for Sundry.
 - DB: Postgres via Drizzle ORM (`src/db/client.ts`) — see
   `/docs/architecture/0001-database-and-orm.md`. Schema in
   `src/db/schema.ts`, migrations in `src/db/migrations/`.
-- Auth: not finalized in code yet — see /docs/architecture/.
+- Auth: better-auth (`src/lib/auth.ts`), Drizzle/Postgres adapter — see
+  `/docs/architecture/0002-authentication.md`. Mounted at `/api/auth/*`
+  in `src/index.ts` (handles signup/login/session/sign-out). Protect
+  routes with `requireAuth` from `src/middleware/require-auth.ts`. Auth
+  route docs (via the `openAPI()` plugin): `/api/auth/reference` (Scalar
+  UI), raw spec at `/api/auth/open-api/generate-schema`.
 
 ## Commands
 

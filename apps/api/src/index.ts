@@ -1,31 +1,30 @@
 import { serve } from "@hono/node-server"
-import { sql } from "drizzle-orm"
 import { Hono } from "hono"
+import { cors } from "hono/cors"
 
-import { db } from "./db/client.js"
+import { auth } from "./lib/auth.js"
+import type { AuthVariables } from "./middleware/require-auth.js"
+import { requireAuth } from "./middleware/require-auth.js"
 
-const app = new Hono()
+const app = new Hono<{ Variables: AuthVariables }>()
 
-// TEMP: DB connection debug route, remove once real /api/* routes exist.
-app.get("/", async (c) => {
-  try {
-    const versionResult = await db.execute<{ version: string }>(
-      sql`select version()`
-    )
-    const tablesResult = await db.execute<{ table_name: string }>(
-      sql`select table_name from information_schema.tables where table_schema = 'public' order by table_name`
-    )
-    return c.json({
-      connected: true,
-      version: versionResult.rows[0]?.version,
-      tables: tablesResult.rows.map((t) => t.table_name)
-    })
-  } catch (err) {
-    return c.json(
-      { connected: false, error: err instanceof Error ? err.message : err },
-      500
-    )
-  }
+app.use(
+  "/api/auth/*",
+  cors({
+    origin: process.env.WEB_APP_URL ?? "http://localhost:5173",
+    allowHeaders: ["Content-Type", "Authorization"],
+    allowMethods: ["POST", "GET", "OPTIONS"],
+    exposeHeaders: ["Content-Length"],
+    maxAge: 600,
+    credentials: true
+  })
+)
+
+app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw))
+
+app.get("/api/status", requireAuth, (c) => {
+  const user = c.get("user")
+  return c.json({ status: "ok", userId: user.id, email: user.email })
 })
 
 serve(
