@@ -46,3 +46,5 @@ unless the task explicitly includes it.
 - Don't add a new DB, hosting target, auth library, or license term
   without asking first and recording the decision in docs/.
 - Don't commit .env or any credentials.
+- Never leave a process running in the background after a task, always stop
+  them before finishing.

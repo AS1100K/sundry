@@ -52,7 +52,15 @@ hashing, session/cookie handling, and CSRF correctness ourselves.
   `docker-compose.yml`).
 - Cross-origin requests from `apps/web` need `credentials: "include"` on
   fetch calls for the session cookie to be sent; CORS is scoped to
-  `WEB_APP_URL` with `credentials: true`.
+  `WEB_APP_URL` with `credentials: true`. In non-production
+  (`NODE_ENV !== "production"`), both the CORS origin (`src/index.ts`)
+  and better-auth's `trustedOrigins` (`src/lib/auth.ts`) instead accept
+  any `localhost`/`127.0.0.1` port, since Vite silently shifts ports
+  (`5173`, `5174`, ...) when one is already taken. Production keeps the
+  strict single-origin match. Whether CORS is needed in production at
+  all is still open — it depends on whether `apps/web` ends up served
+  same-origin with the API (e.g. via the planned single Docker image) or
+  from a separate host; revisit once that's decided.
 - `better-auth`'s dependency tree pulls in `drizzle-kit`, which carries the
   same moderate `esbuild` dev-server advisory (GHSA-67mh-4wv8-2f99) already
   accepted in `0001-database-and-orm.md` for the same reason: local

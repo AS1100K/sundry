@@ -1,6 +1,7 @@
 import { CircleCheckIcon, CircleXIcon } from "lucide-react"
 import { useState } from "react"
-import { Link } from "react-router"
+import { Form, Link, redirect, useNavigation } from "react-router"
+import type { Route } from "./+types/create-account"
 import { Button, buttonVariants } from "~/components/ui/button"
 import {
   Card,
@@ -10,10 +11,34 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card"
-import { Field, FieldGroup, FieldLabel } from "~/components/ui/field"
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "~/components/ui/field"
 import { Input } from "~/components/ui/input"
+import { authClient } from "~/lib/auth-client"
 
-export default function CreateAccount() {
+export async function clientAction({ request }: Route.ClientActionArgs) {
+  const formData = await request.formData()
+  const name = String(formData.get("fullName"))
+  const email = String(formData.get("email"))
+  const password = String(formData.get("password"))
+
+  const { error } = await authClient.signUp.email({ name, email, password })
+
+  if (error) {
+    return { error: error.message ?? "Unable to create account." }
+  }
+
+  return redirect("/")
+}
+
+export default function CreateAccount({ actionData }: Route.ComponentProps) {
+  const navigation = useNavigation()
+  const isSubmitting = navigation.state === "submitting"
+
   const [passwordConstraintList, setPasswordConstraintList] = useState({
     minLength: false,
     specialSymbol: false,
@@ -54,59 +79,64 @@ export default function CreateAccount() {
           </CardAction>
         </CardHeader>
         <CardContent>
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="fullName">Full Name</FieldLabel>
-              <Input
-                id="fullName"
-                name="fullName"
-                type="text"
-                placeholder="John Doe"
-                required
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="m@example.com"
-                required
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="password">Password</FieldLabel>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                required
-                onChange={handlePasswordChange}
-              />
+          <Form method="post">
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="fullName">Full Name</FieldLabel>
+                <Input
+                  id="fullName"
+                  name="fullName"
+                  type="text"
+                  placeholder="John Doe"
+                  required
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="m@example.com"
+                  required
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  required
+                  onChange={handlePasswordChange}
+                />
 
-              <PasswordConstraint
-                text="Minimum 8 characters"
-                isSatisfied={passwordConstraintList.minLength}
-              />
+                <PasswordConstraint
+                  text="Minimum 8 characters"
+                  isSatisfied={passwordConstraintList.minLength}
+                />
 
-              <PasswordConstraint
-                text="At least 1 special character"
-                isSatisfied={passwordConstraintList.specialSymbol}
-              />
+                <PasswordConstraint
+                  text="At least 1 special character"
+                  isSatisfied={passwordConstraintList.specialSymbol}
+                />
 
-              <PasswordConstraint
-                text="At least 1 uppercase character"
-                isSatisfied={passwordConstraintList.uppercase}
-              />
+                <PasswordConstraint
+                  text="At least 1 uppercase character"
+                  isSatisfied={passwordConstraintList.uppercase}
+                />
 
-              <PasswordConstraint
-                text="At least 1 lowercase character"
-                isSatisfied={passwordConstraintList.lowercase}
-              />
-            </Field>
-            <Button>Create Account</Button>
-          </FieldGroup>
+                <PasswordConstraint
+                  text="At least 1 lowercase character"
+                  isSatisfied={passwordConstraintList.lowercase}
+                />
+              </Field>
+              {actionData?.error && <FieldError>{actionData.error}</FieldError>}
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Creating account..." : "Create Account"}
+              </Button>
+            </FieldGroup>
+          </Form>
         </CardContent>
       </Card>
     </div>

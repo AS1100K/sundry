@@ -1,4 +1,5 @@
-import { Link } from "react-router"
+import { Form, Link, redirect, useNavigation } from "react-router"
+import type { Route } from "./+types/login"
 import { Button, buttonVariants } from "~/components/ui/button"
 import {
   Card,
@@ -8,19 +9,33 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card"
-import { Field, FieldGroup, FieldLabel } from "~/components/ui/field"
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "~/components/ui/field"
 import { Input } from "~/components/ui/input"
+import { authClient } from "~/lib/auth-client"
 
-function handleLogin(formData: FormData) {
-  const email = formData.get("email")
-  const password = formData.get("password")
+export async function clientAction({ request }: Route.ClientActionArgs) {
+  const formData = await request.formData()
+  const email = String(formData.get("email"))
+  const password = String(formData.get("password"))
 
-  // TODO: Authentication Logic here...
-  console.log(email)
-  console.log(password)
+  const { error } = await authClient.signIn.email({ email, password })
+
+  if (error) {
+    return { error: error.message ?? "Unable to log in." }
+  }
+
+  return redirect("/")
 }
 
-export default function Login() {
+export default function Login({ actionData }: Route.ComponentProps) {
+  const navigation = useNavigation()
+  const isSubmitting = navigation.state === "submitting"
+
   return (
     <div className="flex min-h-svh w-full items-center justify-center">
       <Card className="w-full max-w-sm">
@@ -39,7 +54,7 @@ export default function Login() {
           </CardAction>
         </CardHeader>
         <CardContent>
-          <form action={handleLogin}>
+          <Form method="post">
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -66,9 +81,12 @@ export default function Login() {
                 </div>
                 <Input id="password" name="password" type="password" required />
               </Field>
-              <Button type="submit">Login</Button>
+              {actionData?.error && <FieldError>{actionData.error}</FieldError>}
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Logging in..." : "Login"}
+              </Button>
             </FieldGroup>
-          </form>
+          </Form>
         </CardContent>
       </Card>
     </div>
