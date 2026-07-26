@@ -15,6 +15,12 @@ export const toScaled = (value: string): bigint => {
   return negative ? -scaled : scaled
 }
 
+// Multiplies two already-scaled bigints (each representing value * 10^8),
+// rescaling the 10^16 product back down to 10^8. Truncates any remainder
+// past the 8th decimal place, matching toScaled's truncation behavior.
+export const multiplyScaled = (a: bigint, b: bigint): bigint =>
+  (a * b) / SCALE_FACTOR
+
 export const fromScaled = (value: bigint): string => {
   const negative = value < 0n
   const abs = negative ? -value : value

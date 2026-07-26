@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto"
 
 import { db } from "../src/db/client.js"
-import { categories, contacts, ledgerAccounts, user } from "../src/db/schema.js"
+import {
+  categories,
+  contacts,
+  ledgerAccounts,
+  transactions,
+  user
+} from "../src/db/schema.js"
 
 export const createTestUser = async (
   overrides: Partial<typeof user.$inferInsert> = {}
@@ -53,6 +59,22 @@ export const createTestContact = async (
   const [row] = await db
     .insert(contacts)
     .values({ userId, name: "Test Contact", ...overrides })
+    .returning()
+  return row
+}
+
+export const createTestTransaction = async (
+  accountId: string,
+  overrides: Partial<typeof transactions.$inferInsert> = {}
+) => {
+  const [row] = await db
+    .insert(transactions)
+    .values({
+      accountId,
+      amount: "0.00000000",
+      date: "2026-07-26",
+      ...overrides
+    })
     .returning()
   return row
 }

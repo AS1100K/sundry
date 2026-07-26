@@ -1,7 +1,7 @@
 import fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
-import { fromScaled, toScaled } from "./decimal.js"
+import { fromScaled, multiplyScaled, toScaled } from "./decimal.js"
 
 describe("toScaled", () => {
   it("scales a whole number", () => {
@@ -81,6 +81,22 @@ describe("fromScaled", () => {
 
   it("never signs zero", () => {
     expect(fromScaled(-0n)).toBe("0.00000000")
+  })
+})
+
+describe("multiplyScaled", () => {
+  it("multiplies two scaled values", () => {
+    expect(multiplyScaled(toScaled("2.5"), toScaled("4"))).toBe(toScaled("10"))
+  })
+
+  it("truncates any remainder past the 8th decimal place", () => {
+    expect(multiplyScaled(toScaled("0.00000003"), toScaled("0.00000003"))).toBe(
+      0n
+    )
+  })
+
+  it("handles negative operands", () => {
+    expect(multiplyScaled(toScaled("-2"), toScaled("3"))).toBe(toScaled("-6"))
   })
 })
 
