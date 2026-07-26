@@ -39,6 +39,9 @@ in `docs/domain/` before implementation.
    A mistaken settlement is corrected by deleting or adjusting its
    `settlement_links` row, not by inserting a negative offsetting row.
 
+   A split cannot settle itself (`settling_split_id` must differ from
+   `settled_split_id`), enforced at the application layer.
+
 3. **Contact split kind** (enum): `loan_given`, `loan_taken`,
    `reimbursement_owed` (you fronted a shared cost),
    `reimbursement_due` (they fronted for you), `gift_given`,

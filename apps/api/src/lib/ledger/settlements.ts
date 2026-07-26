@@ -21,17 +21,42 @@ export class SettlementExceedsOutstandingError extends Error {
   }
 }
 
-const getOutstanding = async (splitId: string): Promise<bigint> => {
-  const [split] = await db
+export class InvalidSettlementAmountError extends Error {
+  constructor(amountApplied: string) {
+    super(`amountApplied (${amountApplied}) must be a positive amount`)
+    this.name = "InvalidSettlementAmountError"
+  }
+}
+
+export class SelfSettlementError extends Error {
+  constructor(splitId: string) {
+    super(`A split cannot settle itself (splitId: ${splitId})`)
+    this.name = "SelfSettlementError"
+  }
+}
+
+// Executor type for code that must run inside db.transaction(async (tx) => ...).
+type LedgerTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
+
+// Must be called from inside a db.transaction() callback: locks the settled
+// split's row (SELECT ... FOR UPDATE) so concurrent linkSettlement calls
+// against the same settledSplitId serialize instead of both reading a
+// stale outstanding balance (TOCTOU).
+const getOutstanding = async (
+  tx: LedgerTransaction,
+  splitId: string
+): Promise<bigint> => {
+  const [split] = await tx
     .select({ amount: transactionSplits.amount })
     .from(transactionSplits)
     .where(eq(transactionSplits.id, splitId))
+    .for("update")
 
   if (!split) {
     throw new Error(`Split ${splitId} not found`)
   }
 
-  const [settled] = await db
+  const [settled] = await tx
     .select({
       total: sql<string>`coalesce(sum(${settlementLinks.amountApplied}), 0)`
     })
@@ -46,22 +71,33 @@ export const linkSettlement = async (
   settledSplitId: string,
   amountApplied: string
 ) => {
-  const outstanding = await getOutstanding(settledSplitId)
   const applied = toScaled(amountApplied)
 
-  if (applied > outstanding) {
-    throw new SettlementExceedsOutstandingError(
-      amountApplied,
-      fromScaled(outstanding)
-    )
+  if (applied <= 0n) {
+    throw new InvalidSettlementAmountError(amountApplied)
   }
 
-  const [link] = await db
-    .insert(settlementLinks)
-    .values({ settlingSplitId, settledSplitId, amountApplied })
-    .returning()
+  if (settlingSplitId === settledSplitId) {
+    throw new SelfSettlementError(settlingSplitId)
+  }
 
-  return link
+  return db.transaction(async (tx) => {
+    const outstanding = await getOutstanding(tx, settledSplitId)
+
+    if (applied > outstanding) {
+      throw new SettlementExceedsOutstandingError(
+        amountApplied,
+        fromScaled(outstanding)
+      )
+    }
+
+    const [link] = await tx
+      .insert(settlementLinks)
+      .values({ settlingSplitId, settledSplitId, amountApplied })
+      .returning()
+
+    return link
+  })
 }
 
 export interface ContactKindBalance {

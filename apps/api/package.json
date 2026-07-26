@@ -10,7 +10,10 @@
     "lint": "eslint . ",
     "lint:fix": "eslint . --fix ",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx src/db/migrate.ts"
+    "db:migrate": "tsx src/db/migrate.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.6.25",
@@ -23,15 +26,20 @@
   "devDependencies": {
     "@better-auth/cli": "^1.4.21",
     "@eslint/js": "^10.0.1",
+    "@testcontainers/postgresql": "^12.0.4",
     "@types/node": "^26.1.1",
     "@types/pg": "^8.15.6",
+    "@vitest/coverage-v8": "^4.1.10",
     "drizzle-kit": "^0.31.10",
     "eslint": "^10.8.0",
+    "fast-check": "^4.9.0",
     "globals": "^17.7.0",
     "jiti": "^2.7.0",
     "prettier": "^3.9.6",
+    "testcontainers": "^12.0.4",
     "tsx": "^4.23.0",
     "typescript": "^6",
-    "typescript-eslint": "^8.65.0"
+    "typescript-eslint": "^8.65.0",
+    "vitest": "^4.1.10"
   }
 }

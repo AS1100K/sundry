@@ -26,6 +26,9 @@ Backend for Sundry.
 - `npm run typecheck` - generates types then checks code
 - `npm run db:generate` - generate a migration from `src/db/schema.ts`
 - `npm run db:migrate` - apply pending migrations to `DATABASE_URL`
+- `npm run test` - run tests
+- `npm run test:watch` - run tests while watching for file changes
+- `npm run test:coverage` - run tests with vitest coverage resport
 
 ## Running with Docker (API + Postgres)
 
