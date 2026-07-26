@@ -15,6 +15,20 @@
       "when": 1785057709657,
       "tag": "0001_overconfident_zzzax",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1785059800367,
+      "tag": "0002_worthless_mad_thinker",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1785066960492,
+      "tag": "0003_fair_spitfire",
+      "breakpoints": true
     }
   ]
 }
