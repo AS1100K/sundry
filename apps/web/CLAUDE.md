@@ -14,6 +14,8 @@ Frontend for Sundry.
 - `npm run start` - run the production build
 - `npm run format` - format code (Prettier)
 - `npm run typecheck` - generates types then checks code
+- `npm run lint` - checks lint
+- `npm run lint:fix` - fix lint
 
 ## Conventions
 
