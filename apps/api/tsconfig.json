@@ -12,5 +12,5 @@
     "outDir": "./dist"
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "src/lib/ledger/**/*.test.ts"]
+  "exclude": ["node_modules", "src/**/*.test.ts"]
 }

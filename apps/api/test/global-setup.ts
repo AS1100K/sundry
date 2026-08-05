@@ -16,7 +16,7 @@ declare module "vitest" {
 let container: StartedPostgreSqlContainer
 
 export const setup = async (project: TestProject) => {
-  container = await new PostgreSqlContainer("postgres:16-alpine").start()
+  container = await new PostgreSqlContainer("postgres:17-alpine").start()
   const connectionString = container.getConnectionUri()
 
   const migrationPool = new Pool({ connectionString })

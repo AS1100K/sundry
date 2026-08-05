@@ -362,7 +362,6 @@ export const settlementLinkRelations = relations(
 
 // === INVESTMENTS ===
 // Schema only — lot-consumption/PnL calculation is Stage 6, price/FX data
-// source and snapshot job cadence are open questions (see PLAN.md Stage 4).
 
 export const holdingsLots = pgTable(
   "holdings_lots",

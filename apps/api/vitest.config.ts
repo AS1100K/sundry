@@ -13,7 +13,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "html", "lcov"],
       include: ["src/lib/**/*.ts"],
-      exclude: ["src/lib/**/*.test.ts", "src/lib/ledger/index.ts"],
+      exclude: ["src/**/*.test.ts", "src/lib/ledger/index.ts"],
       thresholds: {
         lines: 90,
         functions: 90,
