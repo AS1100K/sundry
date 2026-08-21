@@ -25,6 +25,7 @@ Backend for Sundry.
 - `npm run lint` - checks lint
 - `npm run lint:fix` - fix lint
 - `npm run typecheck` - generates types then checks code
+- `npm run test` - run vitest
 - `npm run db:generate` - generate a migration from `src/db/schema.ts`
 - `npm run db:migrate` - apply pending migrations to `DATABASE_URL`
 

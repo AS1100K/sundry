@@ -228,13 +228,13 @@ export const transactionSplit = pgTable(
     categoryId: text("category_id").references(() => category.id, {
       onDelete: "cascade"
     }),
-    contactId: text("contact_id")
+    contactId: uuid("contact_id")
       .notNull()
       .references(() => contact.id, { onDelete: "cascade" }),
     owedDirection: owedDirection("owed_direction"),
     // set only when purpose = 'settlement'; points at the obligation
     // split this repayment reduces
-    settlesSplitId: text("settles_split_id").references(
+    settlesSplitId: uuid("settles_split_id").references(
       (): AnyPgColumn => transactionSplit.id
     ),
     description: text("description"),
