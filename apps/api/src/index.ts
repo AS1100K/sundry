@@ -2,6 +2,7 @@ import { serve } from "@hono/node-server"
 import { Hono } from "hono"
 import { cors } from "hono/cors"
 
+import { insertMandatoryRows } from "./db/mandatory_rows.js"
 import { auth } from "./lib/auth.js"
 import type { AuthVariables } from "./middleware/require-auth.js"
 import { requireAuth } from "./middleware/require-auth.js"
@@ -26,6 +27,8 @@ app.get("/api/status", requireAuth, (c) => {
   const user = c.get("user")
   return c.json({ status: "ok", userId: user.id, email: user.email })
 })
+
+await insertMandatoryRows()
 
 serve(
   {
